@@ -1,0 +1,37 @@
+# 层选择密度消融实验配置
+# 比较不同层采样密度（每4层vs每8层）对中介分析结果的影响
+
+# 基础配置继承
+base_config: "../../../utils/generation_config.yaml"
+
+# 实验参数
+experiment:
+  name: "layer_sampling_ablation"
+  model: "llava_7b"
+  test_samples: 100  # 消融实验使用较小样本
+
+  # 层采样配置
+  layer_sampling:
+    # 密集采样：每4层
+    dense:
+      language_layers: [0, 4, 8, 12, 16, 20, 24, 28]
+      vision_layers: [0, 4, 8, 12, 15, 19, 23]
+      description: "每4层采样"
+
+    # 稀疏采样：每8层
+    sparse:
+      language_layers: [0, 8, 16, 24]
+      vision_layers: [0, 8, 15, 23]
+      description: "每8层采样"
+
+  # 分析配置
+  analysis:
+    intervention_strength: 0.4
+    max_new_tokens: 1024
+    validate_assumptions: true
+
+  # 输出配置
+  output:
+    results_dir: "./results"
+    format: "text"  # 保持与现有格式一致
+    save_raw_data: false

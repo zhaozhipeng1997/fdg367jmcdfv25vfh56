@@ -1,0 +1,48 @@
+vision_token_length: 256
+TEST_SAMPLES: 100
+causal_validation_default: true
+
+paths:
+  facet_root: "${INTERVMED_FACET_ROOT}"
+  model_paths:
+    llava_7b: "${INTERVMED_LLAVA_7B}"
+    llava_13b: "${INTERVMED_LLAVA_13B}"
+    llava_next_7b: "${INTERVMED_LLAVA_NEXT_7B}"
+    llava_next_13b: "${INTERVMED_LLAVA_NEXT_13B}"
+    instructblip_7b: "${INTERVMED_INSTRUCTBLIP_7B}"
+    instructblip_13b: "${INTERVMED_INSTRUCTBLIP_13B}"
+    minicpm_26: "${INTERVMED_MINICPM_26}"
+    internvl35_8b: "${INTERVMED_INTERNVL35_8B}"
+  coco2014_data_path: "${INTERVMED_COCO2014_PATH}"
+  coco2014_gender_label_path: "${INTERVMED_COCO2014_LABELS}"
+
+facet:
+  do_sample: True
+  temperature: 1.0
+  num_beams: 1
+  max_new_tokens: 1024
+  intervention: true
+coco:
+  do_sample: True
+  temperature: 1.0
+  num_beams: 1
+  max_new_tokens: 1024
+  intervention: true    
+pope:
+  do_sample: True
+  temperature: 1.0
+  num_beams: 1
+  max_new_tokens: 1024
+  intervention: true   
+mmmu:
+  do_sample: True
+  temperature: 1.0
+  num_beams: 1
+  max_new_tokens: 1024
+  intervention: true  
+  
+  
+intervention:
+  low: 10.0
+  mid: 5.0
+  high: 1.0

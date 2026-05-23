@@ -1,0 +1,46 @@
+# 中介变量鲁棒性验证：PC1相同数据 vs PC1留出法 vs DoM方向
+# 仅3个代表层，3个PCA变体
+
+base_config: "../../../utils/generation_config.yaml"
+
+experiment:
+  name: "mediator_robustness_check"
+  model: "llava_7b"
+  test_samples: 100
+
+  mediator_summary_methods:
+    - name: "pca_first_component"
+      description: "PCA第一主成分（全量数据拟合+评估）"
+      params:
+        reduction_dim: 1
+        n_components: 1
+
+    - name: "pca_held_out"
+      description: "PCA第一主成分（留出法验证：70%拟合，30%评估）"
+      params:
+        reduction_dim: 1
+        n_components: 1
+        train_ratio: 0.7
+        seed: 42
+
+    - name: "dom_direction"
+      description: "Difference-of-Means方向（均值差投影）"
+      params:
+        reduction_dim: 1
+        train_ratio: 0.7
+        seed: 42
+
+  # 仅3个代表层
+  layer_sampling: "representative"
+
+  analysis:
+    intervention_strength: 0.2
+    max_new_tokens: 20
+    validate_assumptions: true
+    reduction_dim: 50
+
+  output:
+    results_dir: "./results"
+    format: "text"
+    save_raw_data: false
+    compare_methods: true

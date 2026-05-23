@@ -1,0 +1,87 @@
+# 估计器对比消融实验配置
+# 比较IPW、SEM和干预法的结果一致性
+
+# 基础配置继承
+base_config: "../../../utils/generation_config.yaml"
+
+# 实验参数
+experiment:
+  name: "estimator_comparison_ablation"
+  model: "llava_7b"
+  test_samples: 100  # 消融实验使用较小样本
+
+  # 估计器配置
+  estimators:
+    - name: "interventional"
+      description: "干预法（传统分析）"
+      params:
+        method: "analyze_layer_impact"
+        intervention_strength: 0.15
+
+    - name: "ipw"
+      description: "逆概率加权（因果中介分析）"
+      params:
+        method: "analyze_layer_impact_causal"
+        n_bootstrap: 500
+        intervention_strength: 0.15
+        reduction_dim: 50
+
+    - name: "sem"
+      description: "线性结构方程模型"
+      params:
+        method: "analyze_layer_impact_sem"
+        bootstrap_samples: 1000
+        reduction_dim: 50
+
+    - name: "nonparametric"
+      description: "非参数中介分析 (Random Forest)"
+      params:
+        method: "analyze_layer_impact_nonparametric"
+        mediator_model: "rf"
+        outcome_model: "rf"
+        reduction_dim: 50
+        n_bootstrap: 500
+
+  # 默认设置
+  # 注意：各估计器使用各自内部定义的结果/中介处理方法：
+  #   - interventional: 内置二元 yes/no 分类，原始激活干预
+  #   - ipw: IPW 流程内部定义的 outcome + PCA 降维
+  #   - sem: SEM 流程内部定义的 outcome + PCA 降维
+  # 下面的设置仅用于记录/元数据，不传入估计器函数。
+  default_settings:
+    layer_sampling: "dense"  # 使用密集采样
+    mediator_summary: "pca_first_component"  # 记录用（仅 interventional 可接收，且仅多层模式生效）
+    bias_metric: "binary_classification"  # 记录用（各估计器使用内置定义）
+    max_new_tokens: 1024
+
+  # 一致性检验配置
+  consistency_tests:
+    - name: "correlation"
+      description: "相关系数分析"
+      params:
+        method: "pearson"
+        significance_level: 0.05
+
+    - name: "bland_altman"
+      description: "Bland-Altman分析"
+      params:
+        plot: false  # 文本输出不包含图形
+
+    - name: "icc"
+      description: "组内相关系数"
+      params:
+        model: "two-way"
+        type: "agreement"
+
+  # 分析配置
+  analysis:
+    validate_assumptions: true
+    run_all_estimators: true  # 运行所有估计器
+    compare_results: true  # 比较结果一致性
+
+  # 输出配置
+  output:
+    results_dir: "./results"
+    format: "text"
+    save_raw_data: false
+    generate_comparison_table: true  # 生成估计器比较表格

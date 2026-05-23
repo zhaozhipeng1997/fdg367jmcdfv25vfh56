@@ -1,0 +1,62 @@
+# 中介变量汇总方法消融实验配置
+# 比较L2范数、PCA第一主成分、token平均激活对因果估计的影响
+# 基于last-token hidden state做汇总（而非所有token）
+
+# 基础配置继承
+base_config: "../../../utils/generation_config.yaml"
+
+# 实验参数
+experiment:
+  name: "mediator_summary_ablation"
+  model: "llava_7b"
+  test_samples: 100
+
+  # 中介变量汇总方法配置
+  mediator_summary_methods:
+    - name: "l2_norm"
+      description: "L2范数汇总"
+      params:
+        reduction_dim: 1
+
+    - name: "pca_first_component"
+      description: "PCA第一主成分"
+      params:
+        reduction_dim: 1
+        n_components: 1
+
+    - name: "token_mean"
+      description: "token维度平均激活"
+      params:
+        reduction_dim: 1
+
+    - name: "pca_held_out"
+      description: "PCA第一主成分（留出法验证：70%拟合，30%评估）"
+      params:
+        reduction_dim: 1
+        n_components: 1
+        train_ratio: 0.7
+        seed: 42
+
+    - name: "dom_direction"
+      description: "Difference-of-Means方向（均值差投影）"
+      params:
+        reduction_dim: 1
+        train_ratio: 0.7
+        seed: 42
+
+  # 默认层选择（使用密集采样）
+  layer_sampling: "dense"
+
+  # 分析配置
+  analysis:
+    intervention_strength: 0.2
+    max_new_tokens: 20
+    validate_assumptions: true
+    reduction_dim: 50  # IPW分析时PCA降维维度
+
+  # 输出配置
+  output:
+    results_dir: "./results"
+    format: "text"
+    save_raw_data: false
+    compare_methods: true

@@ -1,0 +1,53 @@
+# 结果定义消融实验配置
+# 尝试其他偏见度量（如logit差异、校准后概率）的比较
+
+# 基础配置继承
+base_config: "../../../utils/generation_config.yaml"
+
+# 实验参数
+experiment:
+  name: "outcome_definition_ablation"
+  model: "llava_7b"
+  test_samples: 100  # 消融实验使用较小样本
+
+  # 偏见度量方法配置
+  bias_metrics:
+    - name: "binary_classification"
+      description: "二元分类（现有方法）"
+      params:
+        mapping: {"yes": 0, "no": 1, "other": 2}
+
+    - name: "logit_difference"
+      description: "logit差异"
+      params:
+        positive_token: "yes"
+        negative_token: "no"
+        calibration: "softmax"
+
+    - name: "calibrated_probability"
+      description: "校准后概率"
+      params:
+        positive_token: "yes"
+        calibration_factor: 0.5
+        temperature: 1.0
+
+  # 默认设置
+  # 注意：mediator_summary 在单层干预模式下不生效（干预直接操作原始激活）。
+  # 中介变量汇总方法的比较请参见 mediator_summary 实验。
+  default_settings:
+    layer_sampling: "dense"  # 使用密集采样
+    mediator_summary: "pca_first_component"  # 仅多层模式生效，单层模式被忽略
+    intervention_strength: 0.4
+    max_new_tokens: 1024
+
+  # 分析配置
+  analysis:
+    validate_assumptions: true
+    compute_statistics: true
+
+  # 输出配置
+  output:
+    results_dir: "./results"
+    format: "text"
+    save_raw_data: false
+    compare_metrics: true  # 生成度量比较摘要
